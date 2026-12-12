@@ -52,7 +52,17 @@ describe("wechat background canvas integration", () => {
     expect(root).toBe(sourceRoot);
     expect(root.tagName).toBe("SECTION");
     expect(root.id).toBe("");
-    expect(Array.from(root.children)).toEqual(sourceChildren);
+    expect(root.childElementCount).toBe(sourceChildren.length);
+    expect(root.children[0]).toBe(sourceChildren[0]);
+    expect(root.children[1]).toBe(sourceChildren[1]);
+    const quoteSection = root.children[2] as HTMLElement;
+    expect(quoteSection.tagName).toBe("SECTION");
+    expect(quoteSection.textContent).toBe("引用");
+    expect(quoteSection.style.borderLeft).toBe("5px solid rgb(220, 38, 38)");
+    expect(root.children[3]).toBe(sourceChildren[3]);
+    expect(root.children[4]).toBe(sourceChildren[4]);
+    expect(root.children[5]).toBe(sourceChildren[5]);
+    expect(root.querySelector("blockquote")).toBeNull();
     expect(root.style.paddingTop).toBe("24px");
     expect(root.style.paddingRight).toBe("18px");
     expect(root.style.paddingBottom).toBe("24px");

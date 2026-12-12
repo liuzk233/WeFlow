@@ -1,4 +1,7 @@
+import { stripMarkdownExtension } from "./markdownFileMeta";
+
 const INVALID_FILE_NAME_CHARS_RE = /[\\/:*?"<>|]/g;
+const COUNTER_SUFFIX_RE = /^(.*) \((\d+)\)$/;
 
 interface NormalizeMarkdownFileNameOptions {
   fallback?: string;
@@ -31,4 +34,26 @@ export function appendMarkdownFileNameCounter(
   const normalized = normalizeMarkdownFileName(fileName);
   const base = normalized.replace(/\.md$/i, "");
   return `${base} (${counter}).md`;
+}
+
+export function isTitleCompatibleWithFileName(
+  name: string,
+  title?: string | null,
+): boolean {
+  const trimmed = title?.trim();
+  if (!trimmed) return false;
+
+  const normalizedStem = stripMarkdownExtension(
+    normalizeMarkdownFileName(trimmed),
+  );
+  const fileStem = stripMarkdownExtension(name);
+  if (normalizedStem === fileStem) return true;
+
+  const counter = fileStem.match(COUNTER_SUFFIX_RE);
+  return counter?.[1] === normalizedStem;
+}
+
+export function resolveFileTitle(name: string, title?: string | null): string {
+  if (isTitleCompatibleWithFileName(name, title)) return title!.trim();
+  return stripMarkdownExtension(name);
 }

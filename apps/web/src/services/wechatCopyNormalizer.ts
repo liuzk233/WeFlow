@@ -210,6 +210,24 @@ const transformWemdRootSectionToDiv = (container: HTMLElement): void => {
   container.replaceChildren(wrapper);
 };
 
+// 用 section 避开公众号编辑器给原生 blockquote 添加的左侧灰条。
+const transformBlockquotesToSection = (container: HTMLElement): void => {
+  const blockquotes = Array.from(
+    container.querySelectorAll<HTMLElement>("blockquote"),
+  ).reverse();
+
+  blockquotes.forEach((blockquote) => {
+    const section = document.createElement("section");
+    Array.from(blockquote.attributes).forEach((attr) => {
+      section.setAttribute(attr.name, attr.value);
+    });
+    while (blockquote.firstChild) {
+      section.appendChild(blockquote.firstChild);
+    }
+    blockquote.replaceWith(section);
+  });
+};
+
 export const stripCopyMetadata = (container: HTMLElement): void => {
   const root = container.firstElementChild;
   if (root instanceof HTMLElement && root.id === "wemd") {
@@ -585,6 +603,7 @@ export const normalizeCopyContainer = (
   normalizeBlockBackgroundForWechat(container, rootBgColor);
   materializeTextColorForWechat(container);
   normalizeWechatSpecRules(container);
+  transformBlockquotesToSection(container);
 
   return {
     requiresExactHtmlTransport: preserveRootBackgroundCanvas,
